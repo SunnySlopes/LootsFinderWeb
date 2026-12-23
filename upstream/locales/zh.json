@@ -12,7 +12,7 @@
     },
     "about": {
       "title": "关于",
-      "body": "战利品查找器 {version}\n网页版 · WebAssembly 引擎\n仓库地址：https://github.com/SunnySlopes/LootsFinderWeb\n\n功能\n在浏览器内计算群系、结构、地形与战利品，支持主世界、下界和末地。\n桌面端支持鼠标，移动端支持单指拖动、双指缩放与双击放大。\n\n移动端\n窄屏自动切换为全屏地图，设置与配色收进底部面板；会话仅保存在当前浏览器。\n\n许可\n本软件以 GNU 通用公共许可证第 3 版（GPL-3.0-only）分发\n\n致谢\n感谢所有人的贡献，没有你们的贡献，就没有这款程序\n界面作者：SunnySlopes，设计参考自SlimeFinderGUI，作者：Bot_City\n地图：https://github.com/xpple/cubiomes，作者：Cubitect、xpple\n战利品：https://github.com/SunnySlopes/LootsFinder，作者：SunnySlopes\nWebAssembly 移植与移动端适配：Loots Finder Web"
+      "body": "战利品查找器 {version}\n网页版 · WebAssembly 引擎\n仓库地址：https://github.com/SunnySlopes/LootsFinderWeb\n\n功能\n在浏览器内查看 Minecraft Java 版 1.18.2–26.4 的主世界、下界与末地群系和结构。\n放大后可查看 1:1 地形、洞穴与岩浆层，并按种子推算结构与战利品。桌面端使用鼠标，移动端可单指拖动、双指缩放、双击放大。\n\n使用提示\n选择版本并输入种子，再勾选要显示的结构。开启「展示地形」需放大到 1 格 = 1 像素；「展示战利品」需先放大，再按需保留杂项、模板、唱片或陶片。\n点击结构或彩色标记可查看坐标与命中内容。彩色圆环表示精确到箱子或方块的位置，结构角标表示该结构含有对应内容；幽静纹饰以及 Bounce、Creator 唱片使用专用图标。\n\n战利品速查\n• 杂项：附魔金苹果、嗅探兽蛋、猪灵旗帜图案、迅捷潜行附魔书，以及前哨站的悦灵笼与海底神殿的海绵房。\n• 模板：各类盔甲纹饰模板（如幽静、监守、沙丘、哨兵等）、下界合金升级模板，以及前哨站、沙漠神殿、丛林神殿、沉船等结构的提示角标。\n• 唱片：Pigstep、Otherside、Relic、Creator（八音盒）、Bounce、5 号唱片碎片。地牢中的 Otherside 暂不支持计算。\n• 陶片：共追踪 23 种，来自古迹废墟、试炼密室纹样陶罐、暖/寒冷海底遗迹、沙漠神殿与沙漠水井；水井中的 2 种暂未精确模拟，仅以 ? 提示。\n\n已知限制\n少数废弃矿井的 Bounce 箱子、试炼密室 Creator 陶罐的掉落判定，以及海底遗迹可疑方块和部分古迹废墟坐标可能与实机有个别偏差。结果供定位参考，最终以游戏内为准。\n\n许可\n本软件以 GNU 通用公共许可证第 3 版（GPL-3.0-only）分发\n\n致谢\n感谢所有人的贡献，没有你们的贡献，就没有这款程序\n界面作者：SunnySlopes，设计参考自SlimeFinderGUI，作者：Bot_City\n地图：https://github.com/xpple/cubiomes，作者：Cubitect、xpple\n战利品：https://github.com/SunnySlopes/LootsFinder，作者：SunnySlopes\n网页版制作：Loots Finder Web"
     },
     "searcher": {
       "map": "地图"

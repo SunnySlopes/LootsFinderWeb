@@ -6,7 +6,7 @@ Loots Finder Web is a GPL-3.0-only derivative of **Loots Finder 1.0.0** by Sunny
 
 | Component | Location | Source / license notes |
 | --- | --- | --- |
-| Frontend JavaScript | `web/assets/index-CJ97GxxI.js` | Rebuilt from the modified `upstream/src` tree (map display fixes, responsive mobile panels, touch gestures, updated About). GPL-3.0-only. SHA-256 `fc62e06ac5f26560c70f0a77691fb58c82ce26a6067f685ff1c327850dbaee83`. |
+| Frontend JavaScript | `web/assets/index-DWVXKkVD.js` | Rebuilt from the modified `upstream/src` tree (map display fixes, responsive mobile panels, touch gestures, player-focused About and loot guide). GPL-3.0-only. SHA-256 `fd69ecdc5300a528fd8513b03e78e48227d0d5dcf17d1068a96c8bec4f3e06ed`. |
 | Frontend CSS | `web/assets/index-Dz3HGjo_.css` | Upstream stylesheet extended with the mobile/touch responsive rules. GPL-3.0-only. SHA-256 `1d2425fea42bee1159f5f6cdffc952c5d2d29abb69550eff82f138f76777d9aa`. |
 | Icons and logo | `web/icons/`, `web/icon.png` | Copied from the original build output; authorship remains with upstream. |
 | WebAssembly engine | `web/wasm/aio_engine.wasm` (2,267,280 bytes), `web/wasm/aio_engine.js` (26,952 bytes) | Compiled for this project from `wasm-native` using Emscripten 7.0.5. Contains GPL-3.0-only cubiomes/loots engine code plus Emscripten runtime/musl/libc++ code under their compatible permissive licenses. WASM SHA-256 `7c4faabc29bf81bea985230a8f73ae173ef3b9f9b5edce5b707a5d122188fd5c`; glue SHA-256 `41c0345af27a2ddafec1a9d8d0e4355f77df93e385fc625e3ae88f23e3363204`. |
