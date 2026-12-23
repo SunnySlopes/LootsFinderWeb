@@ -1,0 +1,15 @@
+# Dependencies and local build caches
+node_modules/
+*.tsbuildinfo
+
+# Generated build/test outputs
+test-results/
+coverage/
+upstream/dist/
+wasm-native/**/build/
+
+# Logs and OS/editor junk
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

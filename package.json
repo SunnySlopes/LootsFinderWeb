@@ -1,0 +1,25 @@
+{
+  "name": "loots-finder-web",
+  "productName": "Loots Finder Web",
+  "version": "1.0.0",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "description": "Pure static browser edition of Loots Finder with the original cubiomes/loots engine compiled to WebAssembly and run in a Web Worker.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node scripts/serve-static.mjs --open",
+    "serve": "node scripts/serve-static.mjs",
+    "build:web": "node scripts/build-web.mjs",
+    "build:wasm": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-wasm.ps1",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "test:browser": "node tests/browser.e2e.mjs && node tests/map-fixes.e2e.mjs",
+    "test:browser:map": "node tests/map-fixes.e2e.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vite": "8.3.7"
+  }
+}
