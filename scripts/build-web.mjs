@@ -20,6 +20,7 @@ try {
   await build({
     root: SOURCE,
     configFile: false,
+    base: './',
     logLevel: 'info',
     build: {
       outDir: stage,
@@ -30,9 +31,11 @@ try {
   });
 
   const builtHtml = await readFile(path.join(stage, 'index.html'), 'utf8');
-  const jsMatch = /src="(\/assets\/index-[^"]+\.js)"/.exec(builtHtml);
-  const cssMatch = /href="(\/assets\/index-[^"]+\.css)"/.exec(builtHtml);
+  const jsMatch = /src="((?:\.\/|\/)?assets\/index-[^"]+\.js)"/.exec(builtHtml);
+  const cssMatch = /href="((?:\.\/|\/)?assets\/index-[^"]+\.css)"/.exec(builtHtml);
   if (!jsMatch || !cssMatch) throw new Error('Built index.html is missing hashed asset URLs');
+  const jsHref = `./${jsMatch[1].replace(/^\.?\//, '')}`;
+  const cssHref = `./${cssMatch[1].replace(/^\.?\//, '')}`;
 
   const assetsSrc = path.join(stage, 'assets');
   const assetsDst = path.join(WEB, 'assets');
@@ -49,11 +52,11 @@ try {
   const templateFile = path.join(WEB, 'index.html');
   if (!existsSync(templateFile)) throw new Error('Missing web/index.html');
   let html = await readFile(templateFile, 'utf8');
-  html = html.replace(/src="\/assets\/index-[^"]+\.js"/, `src="${jsMatch[1]}"`);
-  html = html.replace(/href="\/assets\/index-[^"]+\.css"/, `href="${cssMatch[1]}"`);
+  html = html.replace(/src="(?:\.\/|\/)?assets\/index-[^"]+\.js"/, `src="${jsHref}"`);
+  html = html.replace(/href="(?:\.\/|\/)?assets\/index-[^"]+\.css"/, `href="${cssHref}"`);
   await writeFile(templateFile, html, 'utf8');
 
-  console.log(`Frontend staged: ${jsMatch[1]} + ${cssMatch[1]}`);
+  console.log(`Frontend staged: ${jsHref} + ${cssHref}`);
   console.log('web/index.html now points at the freshly built bundle; web/web-bridge.js was preserved.');
 } finally {
   await rm(stage, { recursive: true, force: true, maxRetries: 10, retryDelay: 150 }).catch(() => {});

@@ -17,6 +17,7 @@ import {
   type TrialSpawner,
 } from './native';
 import { serializeSession, type MapSessionData } from './session';
+import { iconUrl } from './asset-url';
 
 interface JumpOptions {
   x: number;
@@ -1607,7 +1608,7 @@ export class MapView {
     const renderRow = (feature: FeatureInfo, showMark: boolean): string => {
       const icon = showMark ? ICONS[feature.key] : '';
       const mark = icon
-        ? `<img class="icon" src="/icons/${icon}.png" alt="" />`
+        ? `<img class="icon" src="${iconUrl(icon)}" alt="" />`
         : showMark
           ? `<span class="swatch" style="background:${COLORS[feature.key] || '#ddd'}"></span>`
           : '';
@@ -1876,7 +1877,7 @@ export class MapView {
     }
     this.info.hidden = false;
     const icon = this.structureIconName(selected.key, selected.variant);
-    this.infoIcon.src = icon ? `/icons/${icon}.png` : '';
+    this.infoIcon.src = icon ? iconUrl(icon) : '';
     this.infoIcon.style.display = icon ? '' : 'none';
     const name = this.structureVariantLabel(selected.key, selected.variant);
     this.infoName.textContent = name;
@@ -3902,7 +3903,7 @@ export class MapView {
     let image = this.icons.get(name);
     if (!image) {
       image = new Image();
-      image.src = `/icons/${name}.png`;
+      image.src = iconUrl(name);
       image.addEventListener('load', () => this.queueDraw());
       this.icons.set(name, image);
     }

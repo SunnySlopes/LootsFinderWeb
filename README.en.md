@@ -14,7 +14,7 @@ Open the site in a modern desktop or mobile browser. No installation or account 
 
 ### Deploy your own copy
 
-Upload the entire [`web/`](web) directory to the **root** of any static website host, then open the site URL.
+Upload the entire [`web/`](web) directory to any static website host, then open the site URL. The page loads scripts, icons, and WASM with relative paths, so it can live at the site root or in a subdirectory.
 
 Suitable hosts include Nginx, Apache, Caddy, GitHub Pages, Cloudflare Pages, Netlify, and object-storage static websites. The host only needs to serve static files; it does not need Node.js, PHP, a database, or any other backend.
 
@@ -35,8 +35,20 @@ Hosting notes:
 
 - Serve the site over HTTP or HTTPS. Do not open the page directly with `file://`.
 - The server should return `application/wasm` for `.wasm` files and a JavaScript content type for `.js` files. Most static hosts do this automatically.
-- Assets are resolved from the site root. If you deploy under a subdirectory, update the base paths used by the entry page, styles, and icons.
+- Assets are resolved from the current page directory, so project sites such as `https://username.github.io/repository/` work as well.
 - COOP, COEP, SharedArrayBuffer, and special response headers are not required.
+
+### Deploy to GitHub Pages
+
+The repository-root `index.html` redirects to [`web/`](web). If Pages still publishes the `main` branch root, pushing the repository makes `https://username.github.io/repository/` open the app instead of the README.
+
+To serve the app at the Pages root, switch to GitHub Actions:
+
+1. Open **Settings → Pages**.
+2. Set **Source** to **GitHub Actions**.
+3. Push to `main`, or run the **Deploy GitHub Pages** workflow.
+
+The workflow publishes the contents of `web/`.
 
 ### Preview locally
 
@@ -123,7 +135,9 @@ Project layout:
 
 | Path | Purpose |
 | --- | --- |
+| `index.html` | Redirects GitHub Pages branch deploys from the repository root to `web/` |
 | `web/` | Complete static site ready to deploy |
+| `.github/workflows/pages.yml` | Workflow that publishes `web/` to GitHub Pages |
 | `upstream/src/` | Map interface source |
 | `wasm-native/` | Ported cubiomes + loots engine source and build configuration |
 | `scripts/` | Frontend/WASM build scripts and optional static preview server |

@@ -51,7 +51,7 @@
     if (typeof Worker !== 'function') throw new Error('当前浏览器不支持 Web Worker，无法运行 WASM 引擎');
     var created;
     try {
-      created = new Worker('aio-worker.js');
+      created = new Worker(new URL('aio-worker.js', document.baseURI));
     } catch (error) {
       throw new Error('无法启动 WASM 引擎 Worker：' + (error && error.message ? error.message : String(error)));
     }

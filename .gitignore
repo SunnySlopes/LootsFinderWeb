@@ -13,3 +13,6 @@ wasm-native/**/build/
 *.tmp
 .DS_Store
 Thumbs.db
+
+.idea/
+.vscode/

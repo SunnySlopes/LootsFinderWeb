@@ -14,7 +14,7 @@ Loots Finder Web 是一个面向 Minecraft Java 版玩家的定种地图工具�
 
 ### 部署自己的站点
 
-将本目录 [`web/`](web) 中的全部文件上传到任意静态网站托管的**站点根路径**，然后访问对应网址即可。
+将本目录 [`web/`](web) 中的全部文件上传到任意静态网站托管，然后访问对应网址即可。页面使用相对路径加载脚本、图标和 WASM，因此既可以放在站点根路径，也可以放在子目录。
 
 适合的托管方式包括 Nginx、Apache、Caddy、GitHub Pages、Cloudflare Pages、Netlify、对象存储静态站点等。服务器只需提供静态文件，无需 Node.js、PHP、数据库或其他后端。
 
@@ -35,8 +35,20 @@ web/
 
 - 请通过 HTTP 或 HTTPS 访问，不要直接用 `file://` 双击打开页面。
 - 服务器应给 `.wasm` 返回 `application/wasm`，给 `.js` 返回 JavaScript 类型。常见静态托管会自动处理。
-- 页面按站点根路径组织资源。部署到子目录时，需要调整入口、样式和图标的基础路径。
+- 页面按当前目录解析资源，因此 GitHub Pages 这类项目站点（例如 `https://用户名.github.io/仓库名/`）也可以直接使用。
 - 不需要配置 COOP、COEP、SharedArrayBuffer 或任何特殊响应头。
+
+### 部署到 GitHub Pages
+
+仓库根目录的 `index.html` 会跳转到 [`web/`](web)。如果 Pages 仍从 `main` 分支根目录发布，推送后打开 `https://用户名.github.io/仓库名/` 就会进入应用，而不再只显示 README。
+
+若希望站点直接挂在仓库 Pages 根路径，可改用 GitHub Actions：
+
+1. 打开仓库 **Settings → Pages**。
+2. 将 **Source** 设为 **GitHub Actions**。
+3. 推送到 `main`，或手动运行 **Deploy GitHub Pages** 工作流。
+
+工作流会把 `web/` 发布为站点内容。
 
 ### 本地试用
 
@@ -123,7 +135,9 @@ npm run build:wasm
 
 | 路径 | 用途 |
 | --- | --- |
+| `index.html` | GitHub Pages 从仓库根目录发布时，跳转到 `web/` |
 | `web/` | 完整的可部署静态站点 |
+| `.github/workflows/pages.yml` | 将 `web/` 发布到 GitHub Pages 的工作流 |
 | `upstream/src/` | 地图界面源码 |
 | `wasm-native/` | 移植后的 cubiomes + loots 引擎源码与构建配置 |
 | `scripts/` | 前端/WASM 构建脚本和可选静态预览服务 |

@@ -12,11 +12,12 @@ import {
 } from './theme';
 import { BiomeColorPanel } from './biome-colors';
 import { serializeSession, type MapSessionData } from './session';
+import { assetUrl } from './asset-url';
 
 const app = document.querySelector<HTMLElement>('#app')!;
 app.innerHTML = `
   <header id="menubar">
-    <button type="button" class="brand-mark active" id="map-home" data-i18n-title="common.searcher.map" data-i18n-aria-label="common.searcher.map"><img src="/icon.png" alt="" draggable="false" /></button>
+    <button type="button" class="brand-mark active" id="map-home" data-i18n-title="common.searcher.map" data-i18n-aria-label="common.searcher.map"><img src="${assetUrl('icon.png')}" alt="" draggable="false" /></button>
     <nav class="mobile-nav" aria-label="Map navigation" data-i18n-aria-label="common.mobile.navigation">
       <button type="button" class="mobile-tab active" id="mobile-map-tab" aria-pressed="true" data-i18n="common.mobile.map" data-i18n-aria-label="common.mobile.map">地图</button>
       <button type="button" class="mobile-tab" id="mobile-settings-toggle" aria-controls="sidebar" aria-expanded="false" data-i18n="common.mobile.settings" data-i18n-aria-label="common.mobile.openSettings">设置</button>
