@@ -1,5 +1,5 @@
 import './style.css';
-import { escapeText } from './dialog';
+import { escapeText, showToast } from './dialog';
 import { applyI18n, locale, onLocale, setLocale, t, type LocaleId } from './i18n';
 import { MapView } from './map';
 import { call, type FeatureInfo, type McVersion } from './native';
@@ -13,6 +13,11 @@ import {
 import { BiomeColorPanel } from './biome-colors';
 import { serializeSession, type MapSessionData } from './session';
 import { assetUrl } from './asset-url';
+import {
+  EDGE_SECURITY_TOAST_MS,
+  probeEdgeSecurity,
+  type EdgeSecurityProbe,
+} from './edge-security';
 
 const app = document.querySelector<HTMLElement>('#app')!;
 app.innerHTML = `
@@ -327,23 +332,37 @@ applyI18n();
 window.addEventListener('load', () => setWindowTitle());
 setWindowTitle();
 
-void Promise.all([call<McVersion[]>('versions'), call<FeatureInfo[]>('features')])
-  .then(([versions, features]) => {
-    // Push session colormap before the first tile schedule so the first paint
-    // already uses the right colours (avoids clear-then-reload flash).
-    void biomeColors.prepareNative().then(() =>
-      map.load(versions, features).then(async (session) => {
-        adoptSessionTheme(session?.theme);
-        adoptSessionLocale(session?.locale);
-        await biomeColors.load();
-        biomeColors.applyScheme(session?.biomeGroupScheme);
-        if (session) map.saveNow();
-      }),
-    );
-    applyI18n();
-    map.refreshText();
-    biomeColors.refresh();
-  })
-  .catch((error) => {
-    panel.insertAdjacentHTML('afterbegin', `<div class="hint">${t('common.error.native')} ${String(error)}</div>`);
-  });
+const edgeSecurity = probeEdgeSecurity();
+(window as Window & { __AIO_EDGE_SECURITY__?: EdgeSecurityProbe }).__AIO_EDGE_SECURITY__ = edgeSecurity;
+
+function startNativeMap(): void {
+  void Promise.all([call<McVersion[]>('versions'), call<FeatureInfo[]>('features')])
+    .then(([versions, features]) => {
+      // Push session colormap before the first tile schedule so the first paint
+      // already uses the right colours (avoids clear-then-reload flash).
+      void biomeColors.prepareNative().then(() =>
+        map.load(versions, features).then(async (session) => {
+          adoptSessionTheme(session?.theme);
+          adoptSessionLocale(session?.locale);
+          await biomeColors.load();
+          biomeColors.applyScheme(session?.biomeGroupScheme);
+          if (session) map.saveNow();
+        }),
+      );
+      applyI18n();
+      map.refreshText();
+      biomeColors.refresh();
+    })
+    .catch((error) => {
+      panel.insertAdjacentHTML('afterbegin', `<div class="hint">${t('common.error.native')} ${String(error)}</div>`);
+    });
+}
+
+if (edgeSecurity.likelyEnhancedSecurity) {
+  showToast(t('common.app.edgeEnhancedSecurityWarning'), 'warning', EDGE_SECURITY_TOAST_MS);
+  // Let the browser paint the warning before the interpreter starts its first
+  // long synchronous WASM job on file:// pages.
+  requestAnimationFrame(() => requestAnimationFrame(startNativeMap));
+} else {
+  startNativeMap();
+}

@@ -15,7 +15,9 @@
     "build:web": "node scripts/build-web.mjs",
     "build:wasm": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-wasm.ps1",
     "test": "node --test \"tests/*.test.mjs\"",
-    "test:browser": "node tests/browser.e2e.mjs && node tests/map-fixes.e2e.mjs",
+    "test:browser": "node tests/browser.e2e.mjs && node tests/map-fixes.e2e.mjs && node tests/file-open.e2e.mjs && node tests/firefox-file.e2e.mjs && node tests/edge-security.e2e.mjs",
+    "test:file": "node tests/file-open.e2e.mjs && node tests/firefox-file.e2e.mjs && node tests/edge-security.e2e.mjs",
+    "test:edge-security": "node tests/edge-security.e2e.mjs",
     "test:browser:map": "node tests/map-fixes.e2e.mjs"
   },
   "devDependencies": {

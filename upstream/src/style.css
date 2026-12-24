@@ -1670,6 +1670,35 @@ html[data-theme="light"] label.feature > input[type="checkbox"]:checked::after {
 .toast.is-leaving { animation: aio-toast-out 0.2s var(--ease) forwards; }
 .toast.is-error { border-color: var(--danger-line); }
 .toast.is-error .icon { color: var(--danger); }
+.toast.is-warning {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  width: max-content;
+  max-width: min(760px, calc(100vw - 28px));
+  border-color: rgba(243, 177, 95, 0.55);
+  white-space: nowrap;
+  /* Compositor-driven lifecycle: the notice is fully transparent at
+     --toast-duration even if synchronous WASM work blocks timers on the page
+     thread. The JS timeout below then removes the invisible node. */
+  animation:
+    aio-edge-warning-in 0.24s var(--ease) both,
+    aio-edge-warning-out 0.24s var(--ease) calc(var(--toast-duration, 10000ms) - 240ms) forwards;
+}
+.toast.is-warning .icon { color: var(--amber); }
+
+@keyframes aio-edge-warning-in {
+  from { opacity: 0; transform: translate(-50%, -14px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+@keyframes aio-edge-warning-out {
+  from { opacity: 1; transform: translate(-50%, 0); }
+  to { opacity: 0; transform: translate(-50%, -14px); }
+}
+
+@media (max-width: 600px) {
+  .toast.is-warning { white-space: normal; }
+}
 
 @keyframes aio-toast-in {
   from { opacity: 0; transform: translateY(8px); }

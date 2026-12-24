@@ -1,5 +1,5 @@
 // Pure WebAssembly engine regression/parity tests.
-// Loads the exact web/wasm artifact used by Firefox and compares every case
+// Loads the exact embedded wasm/ artifact used by the browser and compares every case
 // against golden outputs produced by the original native Windows engine.
 // No native executable or Node server is used here.
 import assert from 'node:assert/strict';

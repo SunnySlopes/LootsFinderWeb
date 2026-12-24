@@ -1,22 +1,35 @@
-// Node-side loader for the exact WASM artifact deployed in web/wasm. Used by
-// parity/unit tests; production uses web/aio-worker.js instead.
+// Node-side loader for the exact WASM artifact deployed in wasm/aio_engine.js.
+// Used by parity/unit tests; production uses aio-worker.js (or the main-thread
+// fallback in web-bridge.js when the page was opened from file://).
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const WASM_DIR = path.join(ROOT, 'web', 'wasm');
+export const WASM_DIR = path.join(ROOT, 'wasm');
 
 export async function openWasmEngine({ wasmDir = WASM_DIR } = {}) {
   const glue = path.join(wasmDir, 'aio_engine.js');
   const mod = { exports: {} };
   // The Emscripten glue is a classic script; evaluate it in this module's
   // scope so we can use it from Node without changing its browser build flags.
-  const load = new Function('module', 'exports', 'require', '__filename', '__dirname', readFileSync(glue, 'utf8'));
+  const source = readFileSync(glue, 'utf8');
+  const embedded = /"data:application\/wasm;base64,([A-Za-z0-9+/=]+)"/.exec(source);
+  if (!embedded) throw new Error('aio_engine.js does not contain the embedded WASM payload');
+  const load = new Function('module', 'exports', 'require', '__filename', '__dirname', source);
   load(mod, mod.exports, createRequire(import.meta.url), glue, wasmDir);
   const create = mod.exports.default || mod.exports;
-  const engine = await create({ locateFile: (name) => path.join(wasmDir, name) });
+  const wasmBinary = Buffer.from(embedded[1], 'base64');
+  const engine = await create({
+    instantiateWasm(imports, receiveInstance) {
+      WebAssembly.instantiate(wasmBinary, imports).then(
+        ({ instance, module }) => receiveInstance(instance, module),
+        (error) => { throw error; },
+      );
+      return {};
+    },
+  });
 
   function invoke(op, args) {
     const opPtr = engine.stringToNewUTF8(String(op));

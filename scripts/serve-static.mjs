@@ -1,5 +1,5 @@
-// Optional local preview server for the pure static web/ directory.
-// Node is NOT needed in production: deploy web/ to any static file host/CDN.
+// Optional local preview server for the repository-root static site.
+// Node is NOT needed in production: deploy the site files to any static host/CDN.
 // This server only returns files; it has no API, native child process, session
 // store or database.
 import { spawn } from 'node:child_process';
@@ -8,7 +8,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const DEFAULT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'web');
+const DEFAULT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MIME = new Map([
   ['.html', 'text/html; charset=utf-8'],
   ['.js', 'text/javascript; charset=utf-8'],
@@ -99,14 +99,14 @@ async function cli() {
   try {
     site = await startStaticServer({ port });
   } catch (error) {
-    if (error && error.code === 'EADDRINUSE') console.error(`\n  Port ${port} is already in use. Set PORT to another port, or deploy web/ to any static host.\n`);
+    if (error && error.code === 'EADDRINUSE') console.error(`\n  Port ${port} is already in use. Set PORT to another port, or deploy the site files to any static host.\n`);
     else console.error(error);
     process.exitCode = 1;
     return;
   }
   console.log('\n  Loots Finder Web — static preview (no API / no native runtime)');
   console.log(`  Local preview: ${site.url}`);
-  console.log('  Production: deploy the web/ folder to any static HTTPS host; Node is not required there.');
+  console.log('  Production: deploy index.html with assets/, icons/, wasm/, web-bridge.js and aio-worker.js; Node is not required there.');
   console.log('  Press Ctrl+C to stop this preview.\n');
   if (open) openBrowser(site.url);
   let closing = false;

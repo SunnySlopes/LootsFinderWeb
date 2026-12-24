@@ -2,7 +2,8 @@
   "common": {
     "app": {
       "title": "Loots Finder {version}",
-      "secondarySessionWarning": "Another instance is already open. This instance will not write the session file."
+      "secondarySessionWarning": "Another instance is already open. This instance will not write the session file.",
+      "edgeEnhancedSecurityWarning": "Microsoft Edge enhanced security detected: loading is very slow. Turn it off or switch browsers."
     },
     "menu": {
       "language": "Language"

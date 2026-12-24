@@ -1,12 +1,22 @@
-# Dependencies and local build caches
+# Dependencies and local build/cache outputs (restore dependencies with npm ci)
 node_modules/
 *.tsbuildinfo
+.vite/
+.cache/
+.eslintcache
 
-# Generated build/test outputs
-test-results/
-coverage/
+# Generated builds
 upstream/dist/
 wasm-native/**/build/
+
+# All generated test content: E2E reports, screenshots, downloads, coverage,
+# traces, and browser-profile leftovers (tests normally clean temp profiles).
+test-results/
+coverage/
+playwright-report/
+blob-report/
+*.har
+*.trace.zip
 
 # Logs and OS/editor junk
 *.log

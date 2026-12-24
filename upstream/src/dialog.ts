@@ -10,19 +10,29 @@ export function escapeText(value: string): string {
  * 只用于「复制成功 / 导出成功」这类用户无需确认的操作反馈；
  * 错误与需要用户选择的情况仍走 modal（showNotice / ask）。
  */
-export function showToast(message: string, kind: 'info' | 'error' = 'info'): void {
+export type ToastKind = 'info' | 'error' | 'warning';
+
+export function showToast(
+  message: string,
+  kind: ToastKind = 'info',
+  durationMs = 2400,
+): void {
   const host = document.querySelector<HTMLElement>('#toast-host');
   if (!host) return;
 
   const toast = document.createElement('div');
-  toast.className = kind === 'error' ? 'toast is-error' : 'toast';
+  toast.className = kind === 'info' ? 'toast' : `toast is-${kind}`;
+  toast.dataset.kind = kind;
   toast.setAttribute('role', 'status');
+  if (kind === 'warning') {
+    toast.style.setProperty('--toast-duration', `${Math.max(0, durationMs)}ms`);
+  }
 
   const icon = document.createElement('span');
   icon.className = 'icon';
   icon.setAttribute('aria-hidden', 'true');
   // 简单勾选/告警字形，避免引入图标依赖。
-  icon.textContent = kind === 'error' ? '!' : '✓';
+  icon.textContent = kind === 'info' ? '✓' : '!';
 
   const text = document.createElement('span');
   text.textContent = message;
@@ -34,7 +44,7 @@ export function showToast(message: string, kind: 'info' | 'error' = 'info'): voi
     toast.classList.add('is-leaving');
     window.setTimeout(() => toast.remove(), 200);
   };
-  window.setTimeout(remove, 2400);
+  window.setTimeout(remove, Math.max(0, durationMs));
 }
 
 export function showNotice(message: string, closeKey = 'common.dialog.close'): void {

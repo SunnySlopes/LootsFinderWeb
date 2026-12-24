@@ -18,6 +18,15 @@
   var worker = null;
   var pending = new Map();
   var lastError = null;
+  var initialMainReason = typeof Worker !== 'function'
+    ? 'Web Worker is unavailable'
+    : location.protocol === 'file:'
+      ? 'file:// pages run the engine on the page thread'
+      : null;
+  var mode = initialMainReason ? 'main' : 'worker';
+  var fallbackReason = initialMainReason;
+  var mainEnginePromise = null;
+  var mainQueue = Promise.resolve();
 
   function sessionKey(name) {
     return SESSION_KEY_PREFIX + String(name);
@@ -40,10 +49,114 @@
 
   // ---- WebAssembly engine Worker RPC ------------------------------------
 
-  function failAllPending(error) {
+  function loadMainScript(src) {
+    return new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      script.src = src;
+      script.async = true;
+      script.onload = function () {
+        script.onload = null;
+        script.onerror = null;
+        resolve();
+      };
+      script.onerror = function () {
+        script.onload = null;
+        script.onerror = null;
+        script.remove();
+        reject(new Error('无法加载 WASM 引擎脚本：' + src));
+      };
+      document.head.appendChild(script);
+    });
+  }
+
+  function getMainEngine() {
+    if (!mainEnginePromise) {
+      var scriptUrl = new URL('wasm/aio_engine.js', document.baseURI).href;
+      mainEnginePromise = loadMainScript(scriptUrl).then(async function () {
+        if (typeof createAioEngine !== 'function') {
+          throw new Error('WASM 引擎胶水脚本未导出 createAioEngine');
+        }
+        var engine = await createAioEngine({
+          locateFile: function (name) { return new URL('wasm/' + name, document.baseURI).href; },
+        });
+        if (typeof engine._aio_call !== 'function' || typeof engine._aio_free !== 'function') {
+          throw new Error('WASM 引擎缺少 aio_call/aio_free 导出');
+        }
+        if (engine._aio_abi_version() !== 1) {
+          throw new Error('WASM 引擎 ABI 与网页桥接不匹配');
+        }
+        return engine;
+      }).catch(function (error) {
+        // Let a later request retry (for example after a transient file issue).
+        mainEnginePromise = null;
+        throw error;
+      });
+    }
+    return mainEnginePromise;
+  }
+
+  function base64ToBytes(text) {
+    var binary = atob(text);
+    var length = binary.length;
+    var bytes = new Uint8Array(length);
+    for (var i = 0; i < length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+  }
+
+  function invokeEngine(engine, op, args) {
+    var opPtr = engine.stringToNewUTF8(String(op));
+    var argsPtr = 0;
+    try {
+      if (args !== undefined) argsPtr = engine.stringToNewUTF8(JSON.stringify(args));
+      var outPtr = engine._aio_call(opPtr, argsPtr);
+      if (!outPtr) throw new Error('WASM 引擎返回空指针');
+      var text = engine.UTF8ToString(outPtr);
+      engine._aio_free(outPtr);
+      var envelope = JSON.parse(text);
+      if (!envelope || envelope.ok !== true) {
+        throw new Error((envelope && envelope.error) || 'engine-error');
+      }
+      if (typeof envelope.bin === 'string') return base64ToBytes(envelope.bin);
+      return envelope.result === undefined ? null : envelope.result;
+    } finally {
+      if (opPtr) engine._free(opPtr);
+      if (argsPtr) engine._free(argsPtr);
+    }
+  }
+
+  // Direct file:// pages cannot reliably start an external Worker in Chrome.
+  // The engine is already single-threaded, so running it here keeps the same
+  // RPC contract with a sequential promise queue instead of a Worker.
+  function callMain(op, args) {
+    var run = mainQueue.then(function () {
+      return getMainEngine().then(function (engine) {
+        return invokeEngine(engine, op, args);
+      });
+    });
+    mainQueue = run.then(function () {}, function () {});
+    return run;
+  }
+
+  function dispatchMain(item) {
+    callMain(item.op, item.args).then(item.resolve, item.reject);
+  }
+
+  function switchToMain(error) {
+    if (mode === 'main') return;
+    mode = 'main';
     lastError = error && error.message ? error.message : String(error);
-    pending.forEach(function (item) { item.reject(error); });
+    fallbackReason = lastError;
+    var previous = worker;
+    worker = null;
+    if (previous) {
+      previous.onmessage = null;
+      previous.onerror = null;
+      previous.onmessageerror = null;
+      try { previous.terminate(); } catch (ignored) { /* already gone */ }
+    }
+    var waiting = Array.from(pending.values());
     pending.clear();
+    waiting.forEach(dispatchMain);
   }
 
   function ensureWorker() {
@@ -71,13 +184,11 @@
     };
     created.onerror = function (event) {
       var error = new Error((event && event.message) || 'WASM 引擎 Worker 加载或运行失败');
-      failAllPending(error);
-      try { created.terminate(); } catch (ignored) { /* already gone */ }
-      if (worker === created) worker = null;
+      if (worker === created) switchToMain(error);
       if (event && typeof event.preventDefault === 'function') event.preventDefault();
     };
     created.onmessageerror = function () {
-      failAllPending(new Error('WASM 引擎响应无法反序列化'));
+      if (worker === created) switchToMain(new Error('WASM 引擎响应无法反序列化'));
     };
     worker = created;
     return worker;
@@ -85,21 +196,26 @@
 
   function rpc(op, args) {
     return new Promise(function (resolve, reject) {
+      var item = { op: op, args: args, resolve: resolve, reject: reject };
+      if (mode === 'main') {
+        dispatchMain(item);
+        return;
+      }
       var target;
       try {
         target = ensureWorker();
       } catch (error) {
-        reject(error);
+        switchToMain(error);
+        dispatchMain(item);
         return;
       }
       var id = nextRpcId++;
-      pending.set(id, { resolve: resolve, reject: reject });
+      pending.set(id, item);
       try {
         target.postMessage(args === undefined ? { id: id, op: op } : { id: id, op: op, args: args });
       } catch (error) {
-        pending.delete(id);
-        lastError = error && error.message ? error.message : String(error);
-        reject(error);
+        if (worker === target) switchToMain(error);
+        else if (pending.delete(id)) reject(error);
       }
     });
   }
@@ -233,8 +349,9 @@
   window.__AIO_RPC__ = rpc;
   // Read-only diagnostics (also useful to acceptance tests); not used by UI.
   window.__AIO_WASM__ = {
-    transport: 'web-worker-wasm',
+    get transport() { return mode === 'main' ? 'main-thread-wasm' : 'web-worker-wasm'; },
     pendingCount: function () { return pending.size; },
     lastError: function () { return lastError; },
+    fallbackReason: function () { return fallbackReason; },
   };
 })();

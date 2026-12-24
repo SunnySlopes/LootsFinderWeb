@@ -3,9 +3,10 @@ param(
   [string]$Cmake = $env:CMAKE,
   [string]$Ninja = $env:NINJA
 )
-# Rebuild wasm-native -> web/wasm/aio_engine.{js,wasm} with Emscripten.
+# Rebuild wasm-native -> wasm/aio_engine.js with Emscripten, then embed the
+# generated .wasm binary into that classic browser script as a data URL.
 # Requirements (build time only): Python 3 + emsdk (activate a recent release),
-# CMake >= 3.20 and Ninja. The resulting web/ folder needs none of these.
+# CMake >= 3.20, Ninja and Node.js. Running the page needs none of these.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 
@@ -36,7 +37,7 @@ if (-not $Cmake -or -not $Ninja) { throw 'CMake and Ninja are required to build 
 $toolchain = Join-Path $Emsdk 'upstream\emscripten\cmake\Modules\Platform\Emscripten.cmake'
 $source = Join-Path $root 'wasm-native\native'
 $build = Join-Path $env:TEMP 'loots-finder-wasm-build'
-$out = Join-Path $root 'web\wasm'
+$out = Join-Path $root 'wasm'
 
 & $Cmake -S $source -B $build -G Ninja "-DCMAKE_TOOLCHAIN_FILE=$toolchain" "-DCMAKE_MAKE_PROGRAM=$Ninja" -DCMAKE_BUILD_TYPE=Release
 if ($LASTEXITCODE -ne 0) { throw 'CMake configure failed.' }
@@ -44,5 +45,7 @@ if ($LASTEXITCODE -ne 0) { throw 'CMake configure failed.' }
 if ($LASTEXITCODE -ne 0) { throw 'WASM build failed.' }
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 Copy-Item -Force -LiteralPath (Join-Path $build 'aio_engine.js'), (Join-Path $build 'aio_engine.wasm') -Destination $out
+& node (Join-Path $root 'scripts\embed-wasm.mjs') $out
+if ($LASTEXITCODE -ne 0) { throw 'WASM embedding failed.' }
 Get-ChildItem -File -LiteralPath $out | Select-Object Name, Length
-Write-Output "WASM engine staged to $out"
+Write-Output "Single-file WASM engine staged to $out"

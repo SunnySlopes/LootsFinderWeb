@@ -2,7 +2,8 @@
   "common": {
     "app": {
       "title": "战利品查找器 {version}",
-      "secondarySessionWarning": "已经打开其他实例，该实例将不会写入session文件"
+      "secondarySessionWarning": "已经打开其他实例，该实例将不会写入session文件",
+      "edgeEnhancedSecurityWarning": "检测到 Microsoft Edge 增强安全性，加载会极慢；建议关闭该功能或换用其他浏览器。"
     },
     "menu": {
       "language": "语言"
