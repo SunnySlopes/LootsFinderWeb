@@ -354,4 +354,108 @@
     lastError: function () { return lastError; },
     fallbackReason: function () { return fallbackReason; },
   };
+
+  // ---- Bilibili Toy safe area ------------------------------------------------
+  // App 全屏时顶部胶囊和底部互动条会压住页面。文档要求直接使用 SDK 返回的
+  // safeArea（CSS px），并用 onContainerChange 跟进方向/尺寸变化。
+  // 发布页手机预览是 Web 容器：getContainerState 会抛 unsupported，但预览框仍按
+  // 沉浸态把状态栏和关注/胶囊条叠在 iframe 上（detail-top top:55px + 32px 胶囊）。
+  // 仅在 /toy/preview 且 SDK 容器能力不可用时，按这块预览框留出顶部空间。
+
+  var TOY_PREVIEW_SAFE_TOP = 88;
+  var toyPreviewWatching = false;
+
+  function insetPx(value) {
+    var n = Number(value);
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  }
+
+  function applyToySafeArea(state) {
+    var area = state && state.safeArea ? state.safeArea : {};
+    var top = insetPx(area.top);
+    var bottom = insetPx(area.bottom);
+    var root = document.documentElement;
+    root.style.setProperty('--toy-safe-top', top + 'px');
+    root.style.setProperty('--toy-safe-bottom', bottom + 'px');
+    if (top > 0 || bottom > 0) root.dataset.toySafeArea = '1';
+    else delete root.dataset.toySafeArea;
+  }
+
+  function isToyPreviewDocument() {
+    try {
+      return /^\/toy\/preview(?:\/|$)/.test(location.pathname);
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function toyPreviewNeedsTopInset() {
+    if (!isToyPreviewDocument()) return false;
+    try {
+      if (/(?:^|[?&])mobile=1(?:&|$)/.test(location.search)) return true;
+    } catch (error) { /* ignore malformed query */ }
+    try {
+      return !!(window.matchMedia && window.matchMedia('(max-width: 960px)').matches);
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function applyToyPreviewFallback() {
+    if (!toyPreviewNeedsTopInset()) {
+      applyToySafeArea(null);
+      return;
+    }
+    applyToySafeArea({ safeArea: { top: TOY_PREVIEW_SAFE_TOP, bottom: 0 } });
+  }
+
+  function watchToyPreviewSafeArea() {
+    if (toyPreviewWatching || !isToyPreviewDocument()) return;
+    toyPreviewWatching = true;
+    var refresh = function () { applyToyPreviewFallback(); };
+    window.addEventListener('resize', refresh);
+    try {
+      var media = window.matchMedia && window.matchMedia('(max-width: 960px)');
+      if (media && typeof media.addEventListener === 'function') media.addEventListener('change', refresh);
+      else if (media && typeof media.addListener === 'function') media.addListener(refresh);
+    } catch (error) { /* resize listener still updates the inset */ }
+  }
+
+  async function bindToySafeArea() {
+    var toy = window.toy;
+    var usedSdk = false;
+    try {
+      if (toy && typeof toy.isSupport === 'function') {
+        var canRead = await toy.isSupport('getContainerState');
+        var canListen = await toy.isSupport('onContainerChange');
+        if (canRead || canListen) {
+          if (canRead && typeof toy.getContainerState === 'function') {
+            applyToySafeArea(await toy.getContainerState());
+            usedSdk = true;
+          }
+          // Web 端会同步抛 unsupported；先 isSupport，调用处再自行兜底。
+          if (canListen && typeof toy.onContainerChange === 'function') {
+            toy.onContainerChange(applyToySafeArea);
+            usedSdk = true;
+          }
+        }
+      } else if (toy && typeof toy.getContainerState === 'function') {
+        applyToySafeArea(await toy.getContainerState());
+        usedSdk = true;
+        if (typeof toy.onContainerChange === 'function') toy.onContainerChange(applyToySafeArea);
+      }
+    } catch (error) {
+      usedSdk = false;
+    }
+    if (!usedSdk) {
+      applyToyPreviewFallback();
+      watchToyPreviewSafeArea();
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { void bindToySafeArea(); });
+  } else {
+    void bindToySafeArea();
+  }
 })();

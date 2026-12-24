@@ -31,7 +31,8 @@ test('the deployed WASM artifact exposes the matching engine ABI and boots witho
   assert.equal(wasm.abi, 1);
   assert.equal(typeof wasm.engine._aio_call, 'function');
   assert.equal(typeof wasm.engine._aio_free, 'function');
-  assert.ok(wasm.heapBytes() >= 256 * 1024 * 1024, 'initial WASM memory should be large enough for terrain jobs');
+  assert.ok(wasm.heapBytes() >= 32 * 1024 * 1024, 'initial WASM memory should boot inside constrained Toy preview iframes');
+  assert.ok(wasm.heapBytes() < 256 * 1024 * 1024, 'initial WASM memory should stay well below the old 256 MiB reservation');
   const versions = wasm.invoke('versions');
   assert.equal(versions.ok, true);
   assert.ok(versions.result.length >= 30);

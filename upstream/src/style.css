@@ -9,6 +9,9 @@
 
 :root {
   color-scheme: dark;
+  /* Toy App 容器安全区：由 SDK 的 safeArea 写入，普通浏览器保持 0。 */
+  --toy-safe-top: 0px;
+  --toy-safe-bottom: 0px;
 
   /* ---- 表面与文字 ---- */
   /* 页底色由各 Tab 覆盖 --bg / --bg-2 决定；花田还会额外覆盖成渐变填充。 */
@@ -84,7 +87,13 @@
 
 /* #app 是 data-searcher 的宿主，各 Tab 的 --bg 覆盖在这里生效；
    body 是它的父节点，读不到覆盖值，所以底色必须由 #app 承担。 */
-#app { background: var(--page-fill); min-height: 100%; }
+#app {
+  background: var(--page-fill);
+  min-height: 100%;
+  /* 顶部胶囊与底部互动条占用的空间记在 #app 上，顶栏整体下移。 */
+  padding-top: var(--toy-safe-top);
+  padding-bottom: var(--toy-safe-bottom);
+}
 
 /* ============================================================
    亮色主题覆盖（决策 6）
@@ -1672,7 +1681,7 @@ html[data-theme="light"] label.feature > input[type="checkbox"]:checked::after {
 .toast.is-error .icon { color: var(--danger); }
 .toast.is-warning {
   position: fixed;
-  top: 20px;
+  top: calc(20px + var(--toy-safe-top));
   left: 50%;
   width: max-content;
   max-width: min(760px, calc(100vw - 28px));
@@ -1896,6 +1905,12 @@ html[data-theme="light"] .result-card {
       calc(8px + env(safe-area-inset-right))
       4px
       calc(8px + env(safe-area-inset-left));
+  }
+
+  /* Toy App 已用 SDK safeArea 给 #app 留白，顶栏不再叠加 env() 估算。 */
+  html[data-toy-safe-area] #menubar {
+    min-height: 48px;
+    padding-top: 4px;
   }
 
   .brand-mark {

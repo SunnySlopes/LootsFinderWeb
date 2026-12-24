@@ -88,7 +88,7 @@ target_link_options(allinone_wasm PRIVATE
   -sEXPORT_NAME=createAioEngine
   -sENVIRONMENT=web,worker,node
   -sALLOW_MEMORY_GROWTH=1
-  -sINITIAL_MEMORY=268435456
+  -sINITIAL_MEMORY=33554432
   -sMAXIMUM_MEMORY=2147483648
   -sSTACK_SIZE=16777216
   -sEXPORTED_FUNCTIONS=['_aio_call','_aio_free','_aio_abi_version','_malloc','_free']

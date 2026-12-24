@@ -69,11 +69,11 @@ On narrow screens the map fills the workspace, with **Map**, **Settings**, and *
 - Tap **Settings** or **Colors** to open that panel as a bottom sheet. Close it with the `×` in its top-right corner, the dimmed backdrop, or the **Map** tab.
 - **Drag with one finger** to pan, **pinch with two fingers** to zoom, or **double-tap** to zoom in by 2×. The `+` and `−` buttons at the top right also work.
 - After entering coordinates in the **Colors** panel, tap **Go** to jump there; the sheet closes automatically to reveal the map.
-- Touch controls, inputs, and color swatches are enlarged for fingers, and the layout accounts for screen rotation and notches/gesture-bar safe areas.
+- Touch controls, inputs, and color swatches are enlarged for fingers, and the layout accounts for screen rotation and notches/gesture-bar safe areas. Inside the Bilibili App, the page reads `safeArea` from the Toy SDK and insets the top and bottom so the capsule buttons do not cover the toolbar. The publish-page phone preview cannot call those App APIs, so the page reserves the preview frame's top capsule band itself.
 
 ## Data and Privacy
 
-- All map, structure, and loot calculations run in your browser. No server receives your seed, coordinates, or session contents, and the page makes no external requests for data or code.
+- All map, structure, and loot calculations run in your browser. No server receives your seed, coordinates, or session contents. The page loads the Bilibili Toy JS SDK only to read the App container safe area; map data is not sent out.
 - Autosave uses local storage for the current site (or current `file://` page when opened directly) in the current browser. It does not sync across browsers, devices, or after you clear site data; export a session file first if you want to keep or move it.
 - Export downloads a JSON or `.colormap` file through the browser. Import reads a local file through the file picker.
 
